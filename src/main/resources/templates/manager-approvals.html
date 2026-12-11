@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Quản lý: duyệt / từ chối đơn nghỉ và đơn tăng ca. GET /manager/approvals, POST /manager/leave/{id}/review, POST /manager/overtime/{id}/review (DieuKhienQuanLy). -->
+<head th:replace="~{fragments/layout :: head('Duyệt đơn')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('mgr-approvals')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<h4 class="mb-3">Đơn chờ duyệt</h4>
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-white fw-semibold">Đơn xin nghỉ</div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead class="table-light"><tr><th>Nhân viên</th><th>Loại</th><th>Thời gian</th><th>Số ngày</th><th>Lý do</th><th style="min-width:340px">Xử lý</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${leaves}">
+                <td><b th:text="${l.nguoiDung.hoTen}"></b></td>
+                <td th:text="${l.loaiNghi.nhan}"></td>
+                <td th:text="${#temporals.format(l.ngayBatDau,'dd/MM/yyyy')} + ' - ' + ${#temporals.format(l.ngayKetThuc,'dd/MM/yyyy')}"></td>
+                <td th:text="${l.soNgay}"></td>
+                <td th:text="${l.lyDo}"></td>
+                <td>
+                    <form th:action="@{/manager/leave/{id}/review(id=${l.id})}" method="post" class="d-flex gap-1">
+                        <input type="text" name="note" class="form-control form-control-sm" placeholder="Ghi chú / lý do từ chối">
+                        <button name="decision" value="approve" class="btn btn-sm btn-success">Duyệt</button>
+                        <button name="decision" value="reject" class="btn btn-sm btn-outline-danger">Từ chối</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(leaves)}"><td colspan="6" class="text-center text-muted py-3">Không có đơn nghỉ nào đang chờ.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-semibold">Đơn tăng ca</div>
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead class="table-light"><tr><th>Nhân viên</th><th>Ngày</th><th>Giờ</th><th>Số giờ</th><th>Hệ số</th><th>Lý do</th><th style="min-width:340px">Xử lý</th></tr></thead>
+            <tbody>
+            <tr th:each="o : ${overtimes}">
+                <td><b th:text="${o.nguoiDung.hoTen}"></b></td>
+                <td th:text="${#temporals.format(o.ngayLam,'dd/MM/yyyy')}"></td>
+                <td th:text="${#temporals.format(o.gioBatDau,'HH:mm')} + ' - ' + ${#temporals.format(o.gioKetThuc,'HH:mm')}"></td>
+                <td th:text="${o.soGio}"></td>
+                <td th:text="'x' + ${o.heSo}"></td>
+                <td th:text="${o.lyDo}"></td>
+                <td>
+                    <form th:action="@{/manager/overtime/{id}/review(id=${o.id})}" method="post" class="d-flex gap-1">
+                        <input type="text" name="note" class="form-control form-control-sm" placeholder="Ghi chú / lý do từ chối">
+                        <button name="decision" value="approve" class="btn btn-sm btn-success">Duyệt</button>
+                        <button name="decision" value="reject" class="btn btn-sm btn-outline-danger">Từ chối</button>
+                    </form>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(overtimes)}"><td colspan="7" class="text-center text-muted py-3">Không có đơn tăng ca nào đang chờ.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

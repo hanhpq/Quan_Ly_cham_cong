@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Quản lý: chấm công nhân viên trong phòng theo ngày. GET /manager/team?date= (DieuKhienQuanLy.nhanVienPhong). -->
+<head th:replace="~{fragments/layout :: head('Chấm công theo ngày')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('mgr-team')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Chấm công theo ngày</h4>
+    <div class="btn-group">
+        <a class="btn btn-outline-secondary" th:href="@{/manager/team(date=${prevDate})}">&laquo;</a>
+        <span class="btn btn-light disabled" th:text="${#temporals.format(date,'dd/MM/yyyy')}"></span>
+        <a class="btn btn-outline-secondary" th:href="@{/manager/team(date=${nextDate})}">&raquo;</a>
+    </div>
+</div>
+<div class="row g-3 mb-3 text-center">
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="stat text-success" th:text="${presentCount}"></div><div class="small text-muted">Có mặt</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="stat text-warning" th:text="${lateCount}"></div><div class="small text-muted">Đi trễ</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="stat text-danger" th:text="${absentCount}"></div><div class="small text-muted">Vắng</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="stat text-info" th:text="${leaveCount}"></div><div class="small text-muted">Nghỉ phép</div></div></div></div>
+</div>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr><th>Nhân viên</th><th>Phòng ban</th><th>Ca</th><th>Check-in</th><th>Check-out</th><th>Trạng thái</th><th>Ghi chú</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${rows}">
+                <td><b th:text="${row.nguoiDung.hoTen}"></b></td>
+                <td th:text="${row.nguoiDung.phongBan != null} ? ${row.nguoiDung.phongBan.ten} : '—'"></td>
+                <td th:text="${row.nguoiDung.caLamViec != null} ? ${row.nguoiDung.caLamViec.ten} : '—'"></td>
+                <td th:text="${row.banGhi.chamCong != null} ? ${#temporals.format(row.banGhi.chamCong.chamVao,'HH:mm')} : ''"></td>
+                <td th:text="${row.banGhi.chamCong != null} ? ${#temporals.format(row.banGhi.chamCong.chamRa,'HH:mm')} : ''"></td>
+                <td><span class="badge" th:if="${row.banGhi.trangThai.nhan != ''}" th:classappend="'text-bg-' + ${row.banGhi.trangThai.mauNhan}" th:text="${row.banGhi.trangThai.nhan}"></span></td>
+                <td th:text="${row.banGhi.ghiChu}"></td>
+                <td><a class="btn btn-sm btn-outline-primary" th:href="@{/manager/adjust(userId=${row.nguoiDung.id},date=${date})}">Điều chỉnh</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(rows)}"><td colspan="8" class="text-center text-muted py-4">Chưa có nhân viên nào thuộc phạm vi quản lý của bạn.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Trang chủ. GET / (DieuKhienTrangChu.trangChu). Nhân viên thấy ca làm việc và nút Check-in (POST /checkin) / Check-out (POST /checkout). -->
+<head th:replace="~{fragments/layout :: head('Trang chủ')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('home')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3">
+    <div>
+        <h4 class="mb-1">Xin chào, <span th:text="${me.hoTen}"></span></h4>
+        <div class="text-muted"><span th:text="${me.vaiTro.nhan}"></span> · <span th:text="${#temporals.format(today,'dd/MM/yyyy')}"></span></div>
+    </div>
+    <div class="fs-3 clock" id="clock"></div>
+</div>
+
+<div class="alert alert-warning d-flex justify-content-between align-items-center" th:if="${pendingCount != null and pendingCount > 0}">
+    <span>Có <b th:text="${pendingCount}"></b> đơn đang chờ bạn duyệt.</span>
+    <a class="btn btn-sm btn-warning" th:href="@{/manager/approvals}">Xem và duyệt</a>
+</div>
+
+<div class="row g-3" th:if="${me.phaiChamCong()}">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white fw-semibold">Chấm công hôm nay</div>
+            <div class="card-body">
+                <p class="mb-3" th:if="${me.caLamViec != null}">Ca làm việc: <b th:text="${me.caLamViec.tenHienThi}"></b></p>
+                <div class="row text-center mb-3">
+                    <div class="col">
+                        <div class="text-muted small">Check-in</div>
+                        <div class="fs-3" th:text="${todayInfo.chamCong != null and todayInfo.chamCong.chamVao != null} ? ${#temporals.format(todayInfo.chamCong.chamVao,'HH:mm')} : '--:--'"></div>
+                    </div>
+                    <div class="col">
+                        <div class="text-muted small">Check-out</div>
+                        <div class="fs-3" th:text="${todayInfo.chamCong != null and todayInfo.chamCong.chamRa != null} ? ${#temporals.format(todayInfo.chamCong.chamRa,'HH:mm')} : '--:--'"></div>
+                    </div>
+                </div>
+                <div class="text-center mb-3" th:if="${todayInfo.chamCong != null}">
+                    <span class="badge fs-6" th:classappend="'text-bg-' + ${todayInfo.chamCong.trangThai.mauNhan}" th:text="${todayInfo.chamCong.trangThai.nhan}"></span>
+                </div>
+                <div class="alert alert-info" th:if="${todayInfo.thongBao != null}" th:text="${todayInfo.thongBao}"></div>
+                <div class="d-flex gap-2 justify-content-center">
+                    <form th:action="@{/checkin}" method="post" th:if="${todayInfo.coTheChamVao}">
+                        <button class="btn btn-success btn-lg px-4"><i class="bi bi-box-arrow-in-right"></i> Check-in</button>
+                    </form>
+                    <form th:action="@{/checkout}" method="post" th:if="${todayInfo.coTheChamRa}">
+                        <button class="btn btn-danger btn-lg px-4"><i class="bi bi-box-arrow-right"></i> Check-out</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function tick() { document.getElementById('clock').textContent = new Date().toLocaleTimeString('vi-VN'); }
+    tick(); setInterval(tick, 1000);
+</script>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

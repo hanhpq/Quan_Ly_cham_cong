@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Trang lỗi chung của Spring Boot (404, 403, 500...). -->
+<head th:replace="~{fragments/layout :: head('Có lỗi xảy ra')}"></head>
+<body class="d-flex align-items-center" style="min-height:100vh">
+<div class="container text-center">
+    <h1 class="display-3 text-primary" th:text="${status}">500</h1>
+    <p class="lead">Rất tiếc, đã có lỗi xảy ra hoặc bạn không có quyền truy cập trang này.</p>
+    <a class="btn btn-primary" th:href="@{/}">Về trang chủ</a>
+</div>
+</body>
+</html>

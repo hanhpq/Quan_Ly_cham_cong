@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Quản lý: điều chỉnh / bổ sung công. GET/POST /manager/adjust (DieuKhienQuanLy.formDieuChinh / dieuChinh). -->
+<head th:replace="~{fragments/layout :: head('Điều chỉnh công')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('mgr-adjust')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-semibold">Điều chỉnh / bổ sung công</div>
+    <div class="card-body">
+        <p class="text-muted">Dùng khi nhân viên quên chấm công hoặc chấm sai. Bản ghi sẽ được đánh dấu "Đã điều chỉnh" kèm lý do.</p>
+        <form th:action="@{/manager/adjust}" th:object="${form}" method="post">
+            <div class="mb-3">
+                <label class="form-label">Nhân viên</label>
+                <select th:field="*{maNguoiDung}" class="form-select">
+                    <option value="">-- Chọn nhân viên --</option>
+                    <option th:each="u : ${employees}" th:value="${u.id}" th:text="${u.hoTen} + ' (' + ${u.tenDangNhap} + ')'"></option>
+                </select>
+                <div class="text-danger small" th:if="${#fields.hasErrors('maNguoiDung')}" th:errors="*{maNguoiDung}"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Ngày</label>
+                <input type="date" th:field="*{ngayLam}" class="form-control">
+                <div class="text-danger small" th:if="${#fields.hasErrors('ngayLam')}" th:errors="*{ngayLam}"></div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Giờ vào</label>
+                    <input type="time" th:field="*{chamVao}" class="form-control">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('chamVao')}" th:errors="*{chamVao}"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Giờ ra (có thể để trống)</label>
+                    <input type="time" th:field="*{chamRa}" class="form-control">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Lý do điều chỉnh</label>
+                <input type="text" th:field="*{ghiChu}" class="form-control">
+                <div class="text-danger small" th:if="${#fields.hasErrors('ghiChu')}" th:errors="*{ghiChu}"></div>
+            </div>
+            <button class="btn btn-primary">Lưu</button>
+            <a class="btn btn-light" th:href="@{/manager/team}">Quay lại</a>
+        </form>
+    </div>
+</div>
+</div></div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

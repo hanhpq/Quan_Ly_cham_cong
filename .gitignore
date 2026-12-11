@@ -1,0 +1,8 @@
+# Thu muc build cua Maven (sinh lai bang mvn package)
+target/
+# File cua IDE
+.idea/
+*.iml
+nbproject/
+# Bien moi truong chua mat khau
+.env

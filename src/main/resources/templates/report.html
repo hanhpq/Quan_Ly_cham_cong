@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Bảng tổng hợp công tháng (dùng chung). GET /manager/report (phòng ban) và GET /admin/report (toàn công ty, có nút xuất Excel /admin/report/export) - DieuKhienBaoCao. -->
+<head th:replace="~{fragments/layout :: head('Báo cáo công')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('mgr-report')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h4 class="mb-0" th:text="${title}">Báo cáo</h4>
+    <div class="d-flex gap-2">
+        <div class="btn-group">
+            <a class="btn btn-outline-secondary" th:href="@{${basePath}(month=${prevMonth})}">&laquo;</a>
+            <span class="btn btn-light disabled" th:text="'Tháng ' + ${month.monthValue} + '/' + ${month.year}"></span>
+            <a class="btn btn-outline-secondary" th:href="@{${basePath}(month=${nextMonth})}">&raquo;</a>
+        </div>
+        <a class="btn btn-success" th:if="${exportPath != null}" th:href="@{${exportPath}(month=${month})}"><i class="bi bi-file-earmark-excel"></i> Xuất Excel</a>
+    </div>
+</div>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover table-sm mb-0 text-nowrap">
+            <thead class="table-light">
+            <tr><th>Nhân viên</th><th>Phòng ban</th><th>Chuẩn</th><th>Đi làm</th><th>Trễ</th><th>Về sớm</th><th>Vắng</th><th>Phép năm</th><th>Nghỉ ốm</th><th>Không lương</th><th>Tổng công</th><th>Tăng ca (h)</th><th>Quy đổi (h)</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="s : ${summaries}">
+                <td><b th:text="${s.nguoiDung.hoTen}"></b></td>
+                <td th:text="${s.nguoiDung.phongBan != null} ? ${s.nguoiDung.phongBan.ten} : '—'"></td>
+                <td th:text="${s.soNgayCongChuan}"></td>
+                <td th:text="${s.soNgayDiLam}"></td>
+                <td th:text="${s.soLanTre}" th:classappend="${s.soLanTre > 0} ? 'text-warning fw-bold'"></td>
+                <td th:text="${s.soLanVeSom}"></td>
+                <td th:text="${s.soNgayVang}" th:classappend="${s.soNgayVang > 0} ? 'text-danger fw-bold'"></td>
+                <td th:text="${s.soNgayPhepNam}"></td>
+                <td th:text="${s.soNgayNghiOm}"></td>
+                <td th:text="${s.soNgayNghiKhongLuong}"></td>
+                <td class="fw-bold text-primary" th:text="${s.tongCong}"></td>
+                <td th:text="${s.soGioTangCa}"></td>
+                <td th:text="${s.soGioTangCaQuyDoi}"></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(summaries)}"><td colspan="13" class="text-center text-muted py-4">Không có dữ liệu.</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="text-muted small mt-2">Tổng công = số ngày đi làm + phép năm + nghỉ ốm. Ngày vắng chỉ tính cho các ngày đã qua.</p>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

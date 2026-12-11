@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Quản trị: form thêm / sửa tài khoản và phân quyền. GET /admin/users/new, GET /admin/users/{id}/edit, POST /admin/users (DieuKhienTaiKhoan). -->
+<head th:replace="~{fragments/layout :: head('Tài khoản')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('adm-users')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="row justify-content-center"><div class="col-lg-8">
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-semibold" th:text="${form.id == null} ? 'Thêm tài khoản mới' : 'Sửa tài khoản'"></div>
+    <div class="card-body">
+        <form th:action="@{/admin/users}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Tên đăng nhập</label>
+                    <input type="text" th:field="*{tenDangNhap}" class="form-control" th:readonly="${form.id != null}">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('tenDangNhap')}" th:errors="*{tenDangNhap}"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" th:text="${form.id == null} ? 'Mật khẩu (tối thiểu 6 ký tự)' : 'Mật khẩu mới (để trống nếu không đổi)'"></label>
+                    <input type="password" th:field="*{matKhau}" class="form-control" autocomplete="new-password">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Họ và tên</label>
+                    <input type="text" th:field="*{hoTen}" class="form-control">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('hoTen')}" th:errors="*{hoTen}"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Loại tài khoản</label>
+                    <select th:field="*{vaiTro}" class="form-select" th:if="${form.id == null}">
+                        <option th:each="t : ${userTypes}" th:value="${t}" th:text="${t.nhan}"></option>
+                    </select>
+                    <th:block th:if="${form.id != null}">
+                        <input type="hidden" th:field="*{vaiTro}">
+                        <input type="text" class="form-control" disabled th:value="${form.vaiTro.nhan}">
+                    </th:block>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('vaiTro')}" th:errors="*{vaiTro}"></div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="text" th:field="*{email}" class="form-control">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Số điện thoại</label>
+                    <input type="text" th:field="*{soDienThoai}" class="form-control">
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Phòng ban</label>
+                    <select th:field="*{maPhongBan}" class="form-select">
+                        <option value="">-- Chưa phân phòng --</option>
+                        <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.ten}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Ca làm việc</label>
+                    <select th:field="*{maCa}" class="form-select">
+                        <option value="">-- Chọn ca --</option>
+                        <option th:each="s : ${shifts}" th:value="${s.id}" th:text="${s.tenHienThi}"></option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label">Ngày vào làm</label>
+                    <input type="date" th:field="*{ngayVaoLam}" class="form-control">
+                </div>
+            </div>
+            <div class="form-check form-switch mb-3">
+                <input class="form-check-input" type="checkbox" th:field="*{hoatDong}" id="active">
+                <label class="form-check-label" for="active">Tài khoản hoạt động</label>
+            </div>
+            <p class="text-muted small">Chỉ tài khoản Nhân viên chấm công nên mới cần chọn phòng ban và ca làm việc. Trưởng phòng được gán ở trang Phòng ban.</p>
+            <button class="btn btn-primary">Lưu</button>
+            <a class="btn btn-light" th:href="@{/admin/users}">Quay lại</a>
+        </form>
+    </div>
+</div>
+</div></div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

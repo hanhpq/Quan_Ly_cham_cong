@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-ChamCongApplication<chamcong>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.ptit.chamcong.ChamCongApplication",
+            "projectName": "chamcong",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

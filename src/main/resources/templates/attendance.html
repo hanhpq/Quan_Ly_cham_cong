@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Lịch sử chấm công theo tháng + bảng tổng hợp công cá nhân. GET /attendance?month=yyyy-MM (DieuKhienChamCong.lichSu). -->
+<head th:replace="~{fragments/layout :: head('Lịch sử chấm công')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('attendance')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Lịch sử chấm công</h4>
+    <div class="btn-group">
+        <a class="btn btn-outline-secondary" th:href="@{/attendance(month=${prevMonth})}">&laquo;</a>
+        <span class="btn btn-light disabled" th:text="'Tháng ' + ${month.monthValue} + '/' + ${month.year}"></span>
+        <a class="btn btn-outline-secondary" th:href="@{/attendance(month=${nextMonth})}">&raquo;</a>
+    </div>
+</div>
+<div class="row g-3 mb-3 text-center">
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat" th:text="${summary.soNgayDiLam} + '/' + ${summary.soNgayCongChuan}"></div><div class="small text-muted">Đi làm / chuẩn</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-warning" th:text="${summary.soLanTre}"></div><div class="small text-muted">Đi trễ</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-warning" th:text="${summary.soLanVeSom}"></div><div class="small text-muted">Về sớm</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-danger" th:text="${summary.soNgayVang}"></div><div class="small text-muted">Vắng</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-info" th:text="${summary.soNgayNghi}"></div><div class="small text-muted">Nghỉ phép</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-primary" th:text="${summary.tongCong}"></div><div class="small text-muted">Tổng công</div></div></div></div>
+</div>
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+            <tr><th>Ngày</th><th>Thứ</th><th>Check-in</th><th>Check-out</th><th>Giờ làm</th><th>Trạng thái</th><th>Ghi chú</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${records}" th:classappend="${!r.ngayLamViec} ? 'table-light text-muted'">
+                <td th:text="${#temporals.format(r.ngay,'dd/MM/yyyy')}"></td>
+                <td th:text="${r.nhanNgay}"></td>
+                <td th:text="${r.chamCong != null} ? ${#temporals.format(r.chamCong.chamVao,'HH:mm')} : ''"></td>
+                <td th:text="${r.chamCong != null} ? ${#temporals.format(r.chamCong.chamRa,'HH:mm')} : ''"></td>
+                <td th:text="${r.chamCong != null and r.chamCong.chamRa != null} ? ${r.chamCong.thoiGianLam} : ''"></td>
+                <td><span class="badge" th:if="${r.trangThai.nhan != ''}" th:classappend="'text-bg-' + ${r.trangThai.mauNhan}" th:text="${r.trangThai.nhan}"></span></td>
+                <td th:text="${r.ghiChu}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

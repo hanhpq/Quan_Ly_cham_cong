@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Quản trị: quản lý ca làm việc. GET/POST /admin/shifts, POST /admin/shifts/{id}/delete (DieuKhienDanhMuc). -->
+<head th:replace="~{fragments/layout :: head('Ca làm việc')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('adm-shift')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<h4 class="mb-3">Ca làm việc</h4>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th>Tên ca</th><th>Giờ làm</th><th>Nghỉ trưa</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="s : ${shifts}">
+                        <td><b th:text="${s.ten}"></b></td>
+                        <td th:text="${#temporals.format(s.gioBatDau,'HH:mm')} + ' - ' + ${#temporals.format(s.gioKetThuc,'HH:mm')}"></td>
+                        <td th:text="${s.gioNghiTrua != null} ? ${#temporals.format(s.gioNghiTrua,'HH:mm')} + ' - ' + ${#temporals.format(s.gioHetNghiTrua,'HH:mm')} : '—'"></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/shifts(edit=${s.id})}">Sửa</a>
+                            <form th:action="@{/admin/shifts/{id}/delete(id=${s.id})}" method="post" class="d-inline" onsubmit="return confirm('Xóa ca này?')">
+                                <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold" th:text="${form.id == null} ? 'Thêm ca làm việc' : 'Sửa ca làm việc'"></div>
+            <div class="card-body">
+                <form th:action="@{/admin/shifts}" th:object="${form}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="mb-3">
+                        <label class="form-label">Tên ca</label>
+                        <input type="text" th:field="*{ten}" class="form-control">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('ten')}" th:errors="*{ten}"></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3"><label class="form-label">Giờ vào</label><input type="time" th:field="*{gioBatDau}" class="form-control"><div class="text-danger small" th:if="${#fields.hasErrors('gioBatDau')}" th:errors="*{gioBatDau}"></div></div>
+                        <div class="col-6 mb-3"><label class="form-label">Giờ ra</label><input type="time" th:field="*{gioKetThuc}" class="form-control"><div class="text-danger small" th:if="${#fields.hasErrors('gioKetThuc')}" th:errors="*{gioKetThuc}"></div></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 mb-3"><label class="form-label">Nghỉ trưa từ</label><input type="time" th:field="*{gioNghiTrua}" class="form-control"></div>
+                        <div class="col-6 mb-3"><label class="form-label">Nghỉ trưa đến</label><input type="time" th:field="*{gioHetNghiTrua}" class="form-control"></div>
+                    </div>
+                    <button class="btn btn-primary">Lưu</button>
+                    <a class="btn btn-light" th:href="@{/admin/shifts}" th:if="${form.id != null}">Hủy</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

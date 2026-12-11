@@ -1,0 +1,6 @@
+/* Giao dien chung cua ung dung (bo sung cho Bootstrap 5): nen trang, the card, o thong ke, dong ho trang chu. */
+body { background: #f5f7fb; }
+.card { border: 0; border-radius: .75rem; }
+.stat { font-size: 1.6rem; font-weight: 600; }
+.table td, .table th { vertical-align: middle; }
+.clock { font-variant-numeric: tabular-nums; }

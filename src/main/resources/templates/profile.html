@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Hồ sơ cá nhân và đổi mật khẩu. GET/POST /profile, POST /profile/password (DieuKhienHoSo). -->
+<head th:replace="~{fragments/layout :: head('Hồ sơ cá nhân')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('profile')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Thông tin cá nhân</div>
+            <div class="card-body">
+                <dl class="row small text-muted mb-3">
+                    <dt class="col-4">Tài khoản</dt><dd class="col-8" th:text="${me.tenDangNhap}"></dd>
+                    <dt class="col-4">Vai trò</dt><dd class="col-8" th:text="${me.vaiTro.nhan}"></dd>
+                    <dt class="col-4">Phòng ban</dt><dd class="col-8" th:text="${me.phongBan != null} ? ${me.phongBan.ten} : '—'"></dd>
+                    <dt class="col-4">Ca làm việc</dt><dd class="col-8" th:text="${me.caLamViec != null} ? ${me.caLamViec.tenHienThi} : '—'"></dd>
+                </dl>
+                <form th:action="@{/profile}" th:object="${profileForm}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Họ và tên</label>
+                        <input type="text" th:field="*{hoTen}" class="form-control">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('hoTen')}" th:errors="*{hoTen}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="text" th:field="*{email}" class="form-control">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Số điện thoại</label>
+                        <input type="text" th:field="*{soDienThoai}" class="form-control">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('soDienThoai')}" th:errors="*{soDienThoai}"></div>
+                    </div>
+                    <button class="btn btn-primary">Lưu thay đổi</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold">Đổi mật khẩu</div>
+            <div class="card-body">
+                <form th:action="@{/profile/password}" method="post">
+                    <div class="mb-3"><label class="form-label">Mật khẩu hiện tại</label><input type="password" name="matKhauHienTai" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Mật khẩu mới (tối thiểu 6 ký tự)</label><input type="password" name="matKhauMoi" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label">Nhập lại mật khẩu mới</label><input type="password" name="xacNhanMatKhau" class="form-control" required></div>
+                    <button class="btn btn-warning">Đổi mật khẩu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

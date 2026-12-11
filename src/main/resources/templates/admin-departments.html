@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Quản trị: quản lý phòng ban, chọn trưởng phòng. GET/POST /admin/departments, POST /admin/departments/{id}/delete (DieuKhienDanhMuc). -->
+<head th:replace="~{fragments/layout :: head('Phòng ban')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('adm-dept')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<h4 class="mb-3">Phòng ban</h4>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th>Tên phòng ban</th><th>Trưởng phòng</th><th></th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${departments}">
+                        <td><b th:text="${d.ten}"></b><div class="small text-muted" th:text="${d.moTa}"></div></td>
+                        <td th:text="${d.quanLy != null} ? ${d.quanLy.hoTen} : '—'"></td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/departments(edit=${d.id})}">Sửa</a>
+                            <form th:action="@{/admin/departments/{id}/delete(id=${d.id})}" method="post" class="d-inline" onsubmit="return confirm('Xóa phòng ban này?')">
+                                <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(departments)}"><td colspan="3" class="text-center text-muted py-3">Chưa có phòng ban.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white fw-semibold" th:text="${form.id == null} ? 'Thêm phòng ban' : 'Sửa phòng ban'"></div>
+            <div class="card-body">
+                <form th:action="@{/admin/departments}" th:object="${form}" method="post">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="mb-3">
+                        <label class="form-label">Tên phòng ban</label>
+                        <input type="text" th:field="*{ten}" class="form-control">
+                        <div class="text-danger small" th:if="${#fields.hasErrors('ten')}" th:errors="*{ten}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <input type="text" th:field="*{moTa}" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Trưởng phòng</label>
+                        <select th:field="*{maQuanLy}" class="form-select">
+                            <option value="">-- Chưa có --</option>
+                            <option th:each="m : ${managers}" th:value="${m.id}" th:text="${m.hoTen} + ' (' + ${m.tenDangNhap} + ')'"></option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary">Lưu</button>
+                    <a class="btn btn-light" th:href="@{/admin/departments}" th:if="${form.id != null}">Hủy</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

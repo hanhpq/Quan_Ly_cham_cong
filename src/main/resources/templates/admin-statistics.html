@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Quản trị: thống kê theo phòng ban, vẽ biểu đồ bằng Chart.js (CDN). GET /admin/statistics (DieuKhienBaoCao.thongKe). -->
+<head th:replace="~{fragments/layout :: head('Thống kê')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('adm-stat')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">Thống kê chấm công</h4>
+    <div class="btn-group">
+        <a class="btn btn-outline-secondary" th:href="@{/admin/statistics(month=${prevMonth})}">&laquo;</a>
+        <span class="btn btn-light disabled" th:text="'Tháng ' + ${month.monthValue} + '/' + ${month.year}"></span>
+        <a class="btn btn-outline-secondary" th:href="@{/admin/statistics(month=${nextMonth})}">&raquo;</a>
+    </div>
+</div>
+<div class="row g-3 mb-3 text-center">
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat" th:text="${stats.dsNhanVien}"></div><div class="small text-muted">Nhân sự</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-success" th:text="${stats.soNgayDiLam}"></div><div class="small text-muted">Lượt đi làm</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-warning" th:text="${stats.tiLeTre} + '%'"></div><div class="small text-muted">Tỉ lệ đi trễ</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-danger" th:text="${stats.soNgayVang}"></div><div class="small text-muted">Ngày vắng</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-info" th:text="${stats.soNgayNghi}"></div><div class="small text-muted">Ngày nghỉ phép</div></div></div></div>
+    <div class="col-6 col-md-2"><div class="card"><div class="card-body py-2"><div class="stat text-primary" th:text="${stats.soGioTangCa}"></div><div class="small text-muted">Giờ tăng ca</div></div></div></div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Tỉ lệ đi trễ theo phòng ban (%)</div>
+            <div class="card-body"><canvas id="lateChart" height="200"></canvas></div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm"><div class="card-header bg-white fw-semibold">Ngày nghỉ và giờ tăng ca theo phòng ban</div>
+            <div class="card-body"><canvas id="otChart" height="200"></canvas></div></div>
+    </div>
+</div>
+<div class="card shadow-sm mt-3">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead class="table-light"><tr><th>Phòng ban</th><th>Nhân sự</th><th>Lượt đi làm</th><th>Đi trễ</th><th>Tỉ lệ trễ</th><th>Vắng</th><th>Ngày nghỉ</th><th>Giờ tăng ca</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${stats.dsPhongBan}">
+                <td><b th:text="${d.ten}"></b></td><td th:text="${d.dsNhanVien}"></td><td th:text="${d.soNgayDiLam}"></td>
+                <td th:text="${d.soLanTre}"></td><td th:text="${d.tiLeTre} + '%'"></td><td th:text="${d.soNgayVang}"></td>
+                <td th:text="${d.soNgayNghi}"></td><td th:text="${d.soGioTangCa}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script th:inline="javascript">
+    const labels = /*[[${stats.dsPhongBan.![ten]}]]*/ [];
+    const lateRates = /*[[${stats.dsPhongBan.![tiLeTre]}]]*/ [];
+    const leaveDays = /*[[${stats.dsPhongBan.![soNgayNghi]}]]*/ [];
+    const otHours = /*[[${stats.dsPhongBan.![soGioTangCa]}]]*/ [];
+    new Chart(document.getElementById(' '), {
+        type: 'bar',
+        data: { labels: labels, datasets: [{ label: 'Tỉ lệ đi trễ (%)', data: lateRates, backgroundColor: '#ffc107' }] },
+        options: { scales: { y: { beginAtZero: true } } }
+    });
+    new Chart(document.getElementById('otChart'), {
+        type: 'bar',
+        data: { labels: labels, datasets: [
+            { label: 'Ngày nghỉ phép', data: leaveDays, backgroundColor: '#0dcaf0' },
+            { label: 'Giờ tăng ca', data: otHours, backgroundColor: '#0d6efd' } ] },
+        options: { scales: { y: { beginAtZero: true } } }
+    });
+</script>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

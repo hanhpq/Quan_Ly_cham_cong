@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Form gửi đơn xin nghỉ. GET /leave/new, POST /leave (DieuKhienDonNghi.formMoi / tao). -->
+<head th:replace="~{fragments/layout :: head('Gửi đơn xin nghỉ')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('leave')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-semibold">Gửi đơn xin nghỉ</div>
+    <div class="card-body">
+        <p class="text-muted">Phép năm còn lại: <b th:text="${balance.conLai}"></b> ngày (đã dùng <span th:text="${balance.daDung}"></span>, chờ duyệt <span th:text="${balance.choDuyet}"></span>). Số ngày nghỉ chỉ tính các ngày làm việc (không tính thứ 7, chủ nhật, ngày lễ).</p>
+        <form th:action="@{/leave}" th:object="${leaveForm}" method="post">
+            <div class="mb-3">
+                <label class="form-label">Loại nghỉ</label>
+                <select th:field="*{loaiNghi}" class="form-select">
+                    <option th:each="t : ${leaveTypes}" th:value="${t}" th:text="${t.nhan}"></option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Từ ngày</label>
+                    <input type="date" th:field="*{ngayBatDau}" class="form-control">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('ngayBatDau')}" th:errors="*{ngayBatDau}"></div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Đến ngày</label>
+                    <input type="date" th:field="*{ngayKetThuc}" class="form-control">
+                    <div class="text-danger small" th:if="${#fields.hasErrors('ngayKetThuc')}" th:errors="*{ngayKetThuc}"></div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Lý do</label>
+                <textarea th:field="*{lyDo}" class="form-control" rows="3"></textarea>
+                <div class="text-danger small" th:if="${#fields.hasErrors('lyDo')}" th:errors="*{lyDo}"></div>
+            </div>
+            <button class="btn btn-primary">Gửi đơn</button>
+            <a class="btn btn-light" th:href="@{/leave}">Quay lại</a>
+        </form>
+    </div>
+</div>
+</div></div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

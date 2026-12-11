@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<!-- Quản trị: cấu hình quy định (phút trễ cho phép, hệ số tăng ca, số ngày phép năm). GET/POST /admin/config (DieuKhienCauHinh). -->
+<head th:replace="~{fragments/layout :: head('Cấu hình quy định')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('adm-config')}"></nav>
+<main class="container py-4">
+<div th:replace="~{fragments/layout :: alerts}"></div>
+
+<div class="row justify-content-center"><div class="col-lg-7">
+<div class="card shadow-sm">
+    <div class="card-header bg-white fw-semibold">Cấu hình quy định chấm công</div>
+    <div class="card-body">
+        <form th:action="@{/admin/config}" th:object="${form}" method="post">
+            <div class="mb-3">
+                <label class="form-label">Số phút đi trễ được bỏ qua</label>
+                <input type="number" min="0" max="120" th:field="*{soPhutTreChoPhep}" class="form-control">
+                <div class="form-text">Check-in muộn hơn giờ vào + số phút này mới bị tính là đi trễ.</div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Số ngày phép năm</label>
+                <input type="number" min="0" max="60" th:field="*{soNgayPhepNam}" class="form-control">
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Hệ số tăng ca</label>
+                <input type="number" step="0.1" min="1" max="10" th:field="*{heSoTangCa}" class="form-control">
+                <div class="form-text">Giờ tăng ca quy đổi = số giờ tăng ca x hệ số.</div>
+            </div>
+            <button class="btn btn-primary">Lưu cấu hình</button>
+        </form>
+    </div>
+</div>
+</div></div>
+
+</main>
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>
